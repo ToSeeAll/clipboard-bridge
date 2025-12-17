@@ -49,5 +49,23 @@
     <string name="time_minutes_ago">%d 分前</string>
     <string name="time_hours_ago">%d 時間前</string>
     <string name="time_days_ago">%d 日前</string>
+
+    <!-- Auto Sync -->
+    <string name="auto_sync">自動同期</string>
+    <string name="auto_sync_enabled">自動同期を有効にしました</string>
+    <string name="auto_sync_disabled">自動同期を無効にしました</string>
+    <string name="auto_sync_description">クリップボード変更をPCへ自動送信</string>
+    <string name="auto_sync_info">自動同期を有効にするにはサービスを実行してください</string>
+
+    <!-- Auto Pull -->
+    <string name="auto_pull">自動取得</string>
+    <string name="auto_pull_enabled">自動取得を有効にしました</string>
+    <string name="auto_pull_disabled">自動取得を無効にしました</string>
+    <string name="auto_pull_description">PCのクリップボードを自動でスマホに取得（Wi‑Fiのみ）</string>
+    <string name="wifi_required">Wi‑Fiが必要です</string>
+
+    <!-- Conflict Resolution -->
+    <string name="use_pc">PCを使う</string>
+    <string name="use_phone">スマホを使う</string>
 </resources>
 

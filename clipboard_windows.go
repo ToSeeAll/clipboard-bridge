@@ -51,6 +51,7 @@ func GoClipboardChanged() {
 	if text != lastClipboard {
 		lastClipboard = text
 		lastUpdated = time.Now().Unix()
+		signalClipboardUpdateLocked()
 		logInfo(t("clipboard_updated", len(text)))
 		logDebug(t("clipboard_preview", getPreview(text)))
 	}

@@ -65,5 +65,16 @@
     <string name="auto_sync_description">自动将剪贴板变化同步到电脑</string>
     <string name="auto_sync_info">保持服务运行以启用自动同步</string>
     <string name="battery_optimization_warning">为获得最佳体验，请关闭此应用的电池优化</string>
+
+    <!-- 自动拉取 -->
+    <string name="auto_pull">自动拉取</string>
+    <string name="auto_pull_enabled">自动拉取已开启</string>
+    <string name="auto_pull_disabled">自动拉取已关闭</string>
+    <string name="auto_pull_description">自动将电脑剪贴板同步到手机（仅 Wi‑Fi）</string>
+    <string name="wifi_required">需要 Wi‑Fi</string>
+
+    <!-- 冲突处理 -->
+    <string name="use_pc">使用电脑内容</string>
+    <string name="use_phone">使用手机内容</string>
 </resources>
 

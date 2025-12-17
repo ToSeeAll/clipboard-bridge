@@ -127,6 +127,30 @@ curl -H "X-Auth-Token: your-token" \
   http://192.168.1.100:5678/meta
 ```
 
+### GET /wait
+
+Wait for clipboard updates (long polling).
+
+**Query parameters:**
+- `since`: Unix timestamp (seconds), last known `updated` value
+- `timeout`: seconds (default `25`, max `30`)
+
+**Response:**
+```json
+{
+  "text": "Hello World",
+  "updated": 1733400000
+}
+```
+
+- If no update happens before timeout, returns `{ "text": "", "updated": <current> }`.
+
+**Example (curl):**
+```bash
+curl -H "X-Auth-Token: your-token" \
+  "http://192.168.1.100:5678/wait?since=1733400000&timeout=25"
+```
+
 ### GET /ping
 
 Health check endpoint.

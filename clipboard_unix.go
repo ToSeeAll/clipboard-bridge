@@ -33,6 +33,7 @@ func initClipboardListener() {
 			if text != lastClipboard {
 				lastClipboard = text
 				lastUpdated = time.Now().Unix()
+				signalClipboardUpdateLocked()
 				logDebug(fmt.Sprintf("检测到本地剪贴板更新，内容长度: %d 字节", len(text)))
 			}
 			clipboardMu.Unlock()

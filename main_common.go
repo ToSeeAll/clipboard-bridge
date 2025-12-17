@@ -30,6 +30,8 @@ var (
 	lastUpdated   int64  = time.Now().Unix()
 	lastClipboard string = ""
 	clipboardMu   sync.RWMutex // 保护剪贴板相关变量
+	updateMu      sync.Mutex
+	updateCh      = make(chan struct{})
 
 	logFile *os.File
 	cfgMu   sync.RWMutex // 保护配置变量
@@ -343,6 +345,7 @@ func handlePush(w http.ResponseWriter, r *http.Request) {
 	lastClipboard = text
 	lastUpdated = time.Now().Unix()
 	clipboardMu.Unlock()
+	signalClipboardUpdateLocked()
 
 	logInfo(fmt.Sprintf("✓ 成功写入剪贴板，内容长度: %d 字节", len(text)))
 
@@ -417,6 +420,101 @@ func handleMeta(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(meta)
 }
 
+type WaitResponse struct {
+	Text    string `json:"text"`
+	Updated int64  `json:"updated"`
+}
+
+func signalClipboardUpdateLocked() {
+	updateMu.Lock()
+	close(updateCh)
+	updateCh = make(chan struct{})
+	updateMu.Unlock()
+}
+
+func handleWait(w http.ResponseWriter, r *http.Request) {
+	if !checkToken(r) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"error": "Unauthorized",
+		})
+		return
+	}
+
+	// since: Unix timestamp (seconds)
+	sinceParam := r.URL.Query().Get("since")
+	var since int64
+	if sinceParam != "" {
+		if v, err := strconv.ParseInt(sinceParam, 10, 64); err == nil {
+			since = v
+		}
+	}
+
+	// timeout: seconds (default 25, max 30)
+	timeoutSeconds := int64(25)
+	if tParam := r.URL.Query().Get("timeout"); tParam != "" {
+		if v, err := strconv.ParseInt(tParam, 10, 64); err == nil && v > 0 {
+			timeoutSeconds = v
+		}
+	}
+	if timeoutSeconds > 30 {
+		timeoutSeconds = 30
+	}
+
+	deadline := time.NewTimer(time.Duration(timeoutSeconds) * time.Second)
+	defer deadline.Stop()
+
+	for {
+		updateMu.Lock()
+		ch := updateCh
+		updateMu.Unlock()
+
+		clipboardMu.RLock()
+		updated := lastUpdated
+		clipboardMu.RUnlock()
+
+		if since < updated {
+			text, err := clipboard.ReadAll()
+			if err != nil {
+				logError("读取剪贴板失败", err)
+				w.Header().Set("Content-Type", "application/json; charset=utf-8")
+				w.WriteHeader(http.StatusInternalServerError)
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"error": err.Error(),
+				})
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			_ = json.NewEncoder(w).Encode(WaitResponse{
+				Text:    text,
+				Updated: updated,
+			})
+			return
+		}
+
+		select {
+		case <-ch:
+			// updated, loop to re-check since/updated
+			continue
+		case <-deadline.C:
+			clipboardMu.RLock()
+			updated = lastUpdated
+			clipboardMu.RUnlock()
+
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			_ = json.NewEncoder(w).Encode(WaitResponse{
+				Text:    "",
+				Updated: updated,
+			})
+			return
+		case <-r.Context().Done():
+			return
+		}
+	}
+}
+
 func handlePing(w http.ResponseWriter, r *http.Request) {
 	if !checkToken(r) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
@@ -441,6 +539,7 @@ func startServer() {
 	mux.HandleFunc("/push", handlePush)
 	mux.HandleFunc("/pull", handlePull)
 	mux.HandleFunc("/meta", handleMeta)
+	mux.HandleFunc("/wait", handleWait)
 	mux.HandleFunc("/ping", handlePing)
 
 	server = &http.Server{

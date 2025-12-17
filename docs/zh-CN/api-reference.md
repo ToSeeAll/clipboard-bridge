@@ -127,6 +127,30 @@ curl -H "X-Auth-Token: your-token" \
   http://192.168.1.100:5678/meta
 ```
 
+### GET /wait
+
+等待剪贴板更新（长轮询）。
+
+**查询参数：**
+- `since`：Unix 时间戳（秒），上一次获取到的 `updated` 值
+- `timeout`：等待秒数（默认 `25`，最大 `30`）
+
+**响应：**
+```json
+{
+  "text": "你好世界",
+  "updated": 1733400000
+}
+```
+
+- 如果在超时前没有变化，会返回 `{ "text": "", "updated": <current> }`。
+
+**示例（curl）：**
+```bash
+curl -H "X-Auth-Token: your-token" \
+  "http://192.168.1.100:5678/wait?since=1733400000&timeout=25"
+```
+
 ### GET /ping
 
 健康检查接口。
