@@ -70,7 +70,7 @@ Copy text on one device → Sync → Paste on another device ✓
 
 **Developer:**
 - 🏗️ [Architecture](./docs/zh-CN/architecture.md) - System design
-- 🔨 [Building](./docs/zh-CN/BUILDING.md) - Compile from source
+- 🔨 [Building](./docs/zh-CN/building.md) - Compile from source
 
 **📖 [All Documentation](./DOCS.md)** - Complete index
 

@@ -35,7 +35,7 @@ Understanding Android APK signing types.
 
 If you want to publish to Google Play or remove the "test app" warning:
 
-See [Chinese Signing Guide](../zh-CN/SIGNING.md) for detailed configuration steps.
+See [Chinese Signing Guide](../zh-CN/signing.md) for detailed configuration steps.
 
 ---
 

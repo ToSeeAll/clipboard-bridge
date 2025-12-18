@@ -165,7 +165,7 @@ ip addr  # 或 ifconfig
      内容: ✓ 已发送
    ```
 
-详细配置参见 [README.md](./README.md)
+详细配置参见 [文档索引](../README.md)
 
 ---
 
@@ -292,10 +292,12 @@ http://你的电脑IP:5678/ping
 
 ## 📚 更多文档
 
-- [README.md](./README.md) - 完整功能文档
-- [ANDROID.md](./ANDROID.md) - Android 详细集成指南
-- [ARCHITECTURE.md](./ARCHITECTURE.md) - 架构设计文档
-- [android-app/README.md](./android-app/README.md) - Android App 说明
+- [文档索引](../README.md) - 全部文档入口
+- [Android 指南](./android-guide.md) - App 使用与功能
+- [Android 快捷访问](./android-quick-access.md) - 小部件与快捷方式
+- [API 参考](./api-reference.md) - HTTP API 文档
+- [配置说明](./configuration.md) - 配置文件选项
+- [架构设计](./architecture.md) - 系统架构
 
 ---
 

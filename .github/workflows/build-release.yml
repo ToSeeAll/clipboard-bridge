@@ -239,9 +239,9 @@ jobs:
           
           ### 📚 Documentation
           
-          - [Quick Start Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/QUICKSTART.md)
-          - [Android App Manual](https://github.com/copypasteengine/clipboard-bridge/blob/main/android-app/README.md)
-          - [Architecture](https://github.com/copypasteengine/clipboard-bridge/blob/main/ARCHITECTURE.md)
+          - [Quick Start Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/quick-start.md)
+          - [Android Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/android-guide.md)
+          - [Architecture](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/architecture.md)
           
           ### 📝 Changelog
           

@@ -288,5 +288,5 @@ Android 的快捷访问功能甚至**比 iOS 更强大**：
 
 ---
 
-**需要帮助？** 查看 [Android App 文档](./README.md) 或提交 [Issue](https://github.com/copypasteengine/clipboard-bridge/issues)
+**需要帮助？** 查看 [Android 指南](./android-guide.md) 或提交 [Issue](https://github.com/copypasteengine/clipboard-bridge/issues)
 

@@ -70,7 +70,7 @@
 
 **开发者：**
 - 🏗️ [架构设计](./docs/zh-CN/architecture.md) - 系统架构
-- 🔨 [编译指南](./docs/zh-CN/BUILDING.md) - 从源码构建
+- 🔨 [编译指南](./docs/zh-CN/building.md) - 从源码构建
 
 **📖 [完整文档](./DOCS.md)** - 所有文档索引
 

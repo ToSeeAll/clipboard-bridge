@@ -15,8 +15,8 @@
 
 ### 快速开始
 - [快速开始指南](./zh-CN/quick-start.md)
-- [Android App 使用手册](./zh-CN/README.md)
-- [Android 快捷访问](./zh-CN/QUICK_ACCESS.md)
+- [Android 指南](./zh-CN/android-guide.md)
+- [Android 快捷访问](./zh-CN/android-quick-access.md)
 
 ### 进阶使用
 - [Android HTTP Shortcuts 配置](./zh-CN/android-http-shortcuts.md)
@@ -24,13 +24,13 @@
 
 ### 开发文档
 - [系统架构设计](./zh-CN/architecture.md)
-- [Android 编译指南](./zh-CN/BUILDING.md)
-- [APK 签名说明](./zh-CN/SIGNING.md)
-- [国际化支持](./zh-CN/I18N.md)
+- [Android 编译指南](./zh-CN/building.md)
+- [APK 签名说明](./zh-CN/signing.md)
+- [国际化支持](./zh-CN/i18n.md)
 
 ---
 
-**All links tested and working** / **所有链接已测试可用**
+**Link targets match the repository files** / **链接目标已与仓库文件对齐**
 
 **Back to:** [Main Docs](./README.md) | [Project Home](../README.md)
 

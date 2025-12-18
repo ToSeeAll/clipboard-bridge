@@ -34,7 +34,7 @@
 | Document | Description |
 |----------|-------------|
 | **[Architecture](./docs/zh-CN/architecture.md)** | System design (Chinese) |
-| **[Building](./docs/zh-CN/BUILDING.md)** | Compile guide (Chinese) |
+| **[Building](./docs/zh-CN/building.md)** | Compile guide (Chinese) |
 | **[Contributing](./CONTRIBUTING.md)** | How to contribute |
 
 ---
@@ -62,9 +62,9 @@
 | 文档 | 说明 |
 |------|------|
 | **[架构设计](./docs/zh-CN/architecture.md)** | 系统架构 |
-| **[Android 编译](./docs/zh-CN/BUILDING.md)** | 编译指南 |
-| **[APK 签名](./docs/zh-CN/SIGNING.md)** | 签名配置 |
-| **[国际化](./docs/zh-CN/I18N.md)** | 多语言支持 |
+| **[Android 编译](./docs/zh-CN/building.md)** | 编译指南 |
+| **[APK 签名](./docs/zh-CN/signing.md)** | 签名配置 |
+| **[国际化](./docs/zh-CN/i18n.md)** | 多语言支持 |
 | **[贡献指南](./CONTRIBUTING.md)** | 如何参与 |
 
 ---
@@ -123,16 +123,15 @@
 - [快速开始](./docs/zh-CN/quick-start.md)
 - [Android 指南](./docs/zh-CN/android-guide.md)
 - [iOS 指南](./docs/zh-CN/ios-guide.md)
-- [Android App 手册](./docs/zh-CN/README.md)
-- [快捷访问详解](./docs/zh-CN/QUICK_ACCESS.md)
+- [Android 快捷访问](./docs/zh-CN/android-quick-access.md)
 - [HTTP Shortcuts](./docs/zh-CN/android-http-shortcuts.md)
 - [配置说明](./docs/zh-CN/configuration.md)
 - [常见问题](./docs/zh-CN/faq.md)
 - [自动同步方案](./docs/zh-CN/auto-sync.md)
 - [架构设计](./docs/zh-CN/architecture.md)
-- [编译指南](./docs/zh-CN/BUILDING.md)
-- [APK 签名](./docs/zh-CN/SIGNING.md)
-- [国际化](./docs/zh-CN/I18N.md)
+- [编译指南](./docs/zh-CN/building.md)
+- [APK 签名](./docs/zh-CN/signing.md)
+- [国际化](./docs/zh-CN/i18n.md)
 
 ---
 

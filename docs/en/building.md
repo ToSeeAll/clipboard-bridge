@@ -73,7 +73,7 @@ cd android-app
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-See [Chinese Building Guide](../zh-CN/BUILDING.md) for more details.
+See [Chinese Building Guide](../zh-CN/building.md) for more details.
 
 ---
 

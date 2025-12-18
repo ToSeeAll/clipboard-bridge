@@ -85,7 +85,7 @@ Android 端完整使用手册。
 **创建独立快捷方式：**
 - 长按图标 → 长按菜单项 → 拖到主屏幕
 
-详见 [快捷访问指南](./QUICK_ACCESS.md)
+详见 [快捷访问指南](./android-quick-access.md)
 
 ## 📋 App 界面
 
@@ -134,7 +134,7 @@ Android 端完整使用手册。
 ## 🔗 相关文档
 
 - [快速开始](./quick-start.md) - 初次安装
-- [快捷访问](./QUICK_ACCESS.md) - 小部件和快捷方式
+- [快捷访问](./android-quick-access.md) - 小部件和快捷方式
 - [API 参考](./api-reference.md) - HTTP API
 - [常见问题](./faq.md) - 问题解答
 

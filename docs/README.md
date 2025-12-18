@@ -72,20 +72,34 @@ docs/
 ├── NAVIGATION.md                # Quick navigation to all docs
 │
 ├── en/                          # English documentation
-│   ├── quick-start.md          ✅ Available
-│   ├── android-quick-access.md ✅ Available
-│   └── api-reference.md        ✅ Available
+│   ├── quick-start.md           ✅ Available
+│   ├── android-guide.md         ✅ Available
+│   ├── android-quick-access.md  ✅ Available
+│   ├── android-http-shortcuts.md ✅ Available
+│   ├── ios-guide.md             ✅ Available
+│   ├── api-reference.md         ✅ Available
+│   ├── configuration.md         ✅ Available
+│   ├── faq.md                   ✅ Available
+│   ├── architecture.md          ✅ Available
+│   ├── building.md              ✅ Available
+│   ├── signing.md               ✅ Available
+│   ├── i18n.md                  ✅ Available
+│   └── auto-sync.md             ✅ Available
 │
 └── zh-CN/                       # 中文文档
-    ├── quick-start.md          ✅ Available
-    ├── README.md               ✅ Android App 手册
-    ├── QUICK_ACCESS.md         ✅ Android 快捷访问
-    ├── android-http-shortcuts.md ✅ HTTP Shortcuts 配置
-    ├── auto-sync.md            ✅ 自动同步说明
-    ├── architecture.md         ✅ 架构设计
-    ├── BUILDING.md             ✅ 编译指南
-    ├── SIGNING.md              ✅ 签名说明
-    └── I18N.md                 ✅ 国际化指南
+    ├── quick-start.md           ✅ Available
+    ├── android-guide.md         ✅ Available
+    ├── android-quick-access.md  ✅ Available
+    ├── android-http-shortcuts.md ✅ Available
+    ├── ios-guide.md             ✅ Available
+    ├── api-reference.md         ✅ Available
+    ├── configuration.md         ✅ Available
+    ├── faq.md                   ✅ Available
+    ├── architecture.md          ✅ Available
+    ├── building.md              ✅ Available
+    ├── signing.md               ✅ Available
+    ├── i18n.md                  ✅ Available
+    └── auto-sync.md             ✅ Available
 ```
 
 ---
@@ -99,7 +113,7 @@ We welcome documentation improvements and translations!
 - **Japanese**: 日本語ネイティブの協力を歓迎
 - **Other Languages**: Add new language directories
 
-See [Contributing Guide](./en/contributing.md) for details.
+See [Contributing Guide](../CONTRIBUTING.md) for details.
 
 ---
 
