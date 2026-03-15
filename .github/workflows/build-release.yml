@@ -3,7 +3,7 @@ name: Build and Release
 on:
   push:
     tags:
-      - 'v*'  # 当推送 v1.0.0 这样的标签时触发
+      - "v*" # 当推送 v1.0.0 这样的标签时触发
 
 permissions:
   contents: write
@@ -11,243 +11,253 @@ permissions:
 jobs:
   build:
     strategy:
-      fail-fast: false  # 不要因为一个失败就取消其他任务
+      fail-fast: false # 不要因为一个失败就取消其他任务
       matrix:
         include:
           # Windows x64 - 原生构建
           - os: windows-latest
             output: clipboard-bridge.exe
             archive: clipboard-bridge-windows-amd64.zip
-          
+
           # Linux x64 - 原生构建
           - os: ubuntu-latest
             output: clipboard-bridge
             archive: clipboard-bridge-linux-amd64.tar.gz
-          
+
+          # Linux arm64 - 原生构建
+          - os: ubuntu-latest
+            output: clipboard-bridge
+            archive: clipboard-bridge-linux-arm64.tar.gz
+            goarch: arm64
+
           # macOS (通用) - 原生构建
           # 注意: GitHub 免费 runner 只提供 ARM64 (Apple Silicon)
           - os: macos-latest
             output: clipboard-bridge
             archive: clipboard-bridge-macos-arm64.tar.gz
-    
+
     runs-on: ${{ matrix.os }}
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.20'
-    
-    - name: Setup MinGW (Windows)
-      if: runner.os == 'Windows'
-      run: |
-        choco install mingw -y --force
-        Write-Host "MinGW installed"
-      shell: powershell
-    
-    - name: Install dependencies (Linux)
-      if: runner.os == 'Linux'
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y xclip xsel libgtk-3-dev libayatana-appindicator3-dev
-    
-    - name: Install dependencies (macOS)
-      if: runner.os == 'macOS'
-      run: |
-        echo "macOS dependencies check..."
-        # macOS 自带剪贴板支持，不需要额外依赖
-    
-    - name: Install Go dependencies
-      run: |
-        go mod download
-        go mod verify
-    
-    - name: Build (Windows)
-      if: runner.os == 'Windows'
-      env:
-        CGO_ENABLED: "1"
-      run: |
-        # 查找并添加 MinGW 到 PATH
-        $mingwPath = "C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin"
-        if (Test-Path $mingwPath) {
-          $env:PATH = "$mingwPath;$env:PATH"
-          Write-Host "Added MinGW to PATH: $mingwPath"
-        }
-        
-        Write-Host "Building for Windows..."
-        go version
-        Write-Host "CGO_ENABLED: $env:CGO_ENABLED"
-        
-        # 验证 GCC 是否可用
-        try {
-          gcc --version
-          Write-Host "GCC is available"
-        } catch {
-          Write-Host "WARNING: GCC not found in PATH"
-          Write-Host "Current PATH: $env:PATH"
-        }
-        
-        # 构建 - Windows 需要隐藏窗口标志
-        Write-Host "Building Windows executable..."
-        go build -v -ldflags="-H windowsgui" -o ${{ matrix.output }}
-        
-        if ($LASTEXITCODE -ne 0) { 
-          Write-Host "Build failed with exit code $LASTEXITCODE"
-          exit $LASTEXITCODE 
-        }
-        
-        Write-Host "Build completed successfully"
-        Get-Item ${{ matrix.output }}
-      shell: powershell
-    
-    - name: Build (Unix)
-      if: runner.os != 'Windows'
-      env:
-        CGO_ENABLED: 1
-      run: |
-        echo "Building for ${{ runner.os }}..."
-        go version
-        go env
-        echo "CGO_ENABLED=$CGO_ENABLED"
-        go build -v -o ${{ matrix.output }} 2>&1 | tee build.log || (cat build.log && exit 1)
-        echo "Build completed successfully"
-        ls -lh ${{ matrix.output }}
-    
-    - name: Create config example
-      run: |
-        echo '{"port":5678,"token":"","auto_start":true,"auto_firewall":true,"log_level":"info"}' > config.example.json
-    
-    - name: Create ZIP archive (Windows)
-      if: matrix.os == 'windows-latest'
-      run: |
-        Compress-Archive -Path ${{ matrix.output }},config.example.json -DestinationPath ${{ matrix.archive }}
-    
-    - name: Create TAR.GZ archive (Unix)
-      if: matrix.os != 'windows-latest'
-      run: |
-        tar -czf ${{ matrix.archive }} ${{ matrix.output }} config.example.json
-    
-    - name: Upload artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ${{ matrix.archive }}
-        path: ${{ matrix.archive }}
-  
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.20"
+
+      - name: Setup MinGW (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install mingw -y --force
+          Write-Host "MinGW installed"
+        shell: powershell
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xclip xsel libgtk-3-dev libayatana-appindicator3-dev
+          if [ "${{ matrix.goarch }}" = "arm64" ]; then
+            sudo apt-get install -y gcc-aarch64-linux-gnu
+          fi
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          echo "macOS dependencies check..."
+          # macOS 自带剪贴板支持，不需要额外依赖
+
+      - name: Install Go dependencies
+        run: |
+          go mod download
+          go mod verify
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          # 查找并添加 MinGW 到 PATH
+          $mingwPath = "C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin"
+          if (Test-Path $mingwPath) {
+            $env:PATH = "$mingwPath;$env:PATH"
+            Write-Host "Added MinGW to PATH: $mingwPath"
+          }
+
+          Write-Host "Building for Windows..."
+          go version
+          Write-Host "CGO_ENABLED: $env:CGO_ENABLED"
+
+          # 验证 GCC 是否可用
+          try {
+            gcc --version
+            Write-Host "GCC is available"
+          } catch {
+            Write-Host "WARNING: GCC not found in PATH"
+            Write-Host "Current PATH: $env:PATH"
+          }
+
+          # 构建 - Windows 需要隐藏窗口标志
+          Write-Host "Building Windows executable..."
+          go build -v -ldflags="-H windowsgui" -o ${{ matrix.output }}
+
+          if ($LASTEXITCODE -ne 0) { 
+            Write-Host "Build failed with exit code $LASTEXITCODE"
+            exit $LASTEXITCODE 
+          }
+
+          Write-Host "Build completed successfully"
+          Get-Item ${{ matrix.output }}
+        shell: powershell
+
+      - name: Build (Unix)
+        if: runner.os != 'Windows'
+        env:
+          CGO_ENABLED: 1
+          GOARCH: ${{ matrix.goarch || 'amd64' }}
+          CC: ${{ matrix.goarch == 'arm64' && 'aarch64-linux-gnu-gcc' || 'gcc' }}
+        run: |
+          echo "Building for ${{ runner.os }}..."
+          go version
+          go env
+          echo "CGO_ENABLED=$CGO_ENABLED"
+          go build -v -o ${{ matrix.output }} 2>&1 | tee build.log || (cat build.log && exit 1)
+          echo "Build completed successfully"
+          ls -lh ${{ matrix.output }}
+
+      - name: Create config example
+        run: |
+          echo '{"port":5678,"token":"","auto_start":true,"auto_firewall":true,"log_level":"info"}' > config.example.json
+
+      - name: Create ZIP archive (Windows)
+        if: matrix.os == 'windows-latest'
+        run: |
+          Compress-Archive -Path ${{ matrix.output }},config.example.json -DestinationPath ${{ matrix.archive }}
+
+      - name: Create TAR.GZ archive (Unix)
+        if: matrix.os != 'windows-latest'
+        run: |
+          tar -czf ${{ matrix.archive }} ${{ matrix.output }} config.example.json
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: ${{ matrix.archive }}
+
   release:
     needs: build
     runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Download all artifacts
-      uses: actions/download-artifact@v4
-      with:
-        path: artifacts
-        pattern: "*"
-        merge-multiple: true
-    
-    - name: Get version
-      id: version
-      run: |
-        echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-    
-    - name: Create Release
-      uses: softprops/action-gh-release@v1
-      with:
-        files: artifacts/*
-        body: |
-          ## 📦 Clipboard Bridge ${{ steps.version.outputs.VERSION }}
-          
-          [中文说明](https://github.com/copypasteengine/clipboard-bridge/blob/main/README.zh-CN.md) | [Documentation](https://github.com/copypasteengine/clipboard-bridge#readme)
-          
-          **Lightweight text clipboard sync** across devices. Desktop service + Native Android App.
-          
-          > 📝 **Text Only**: This project syncs plain text. For images/files, use [LocalSend](https://localsend.org/).
-          
-          ### 🖥️ Desktop Versions
-          
-          | Platform | Architecture | File |
-          |----------|--------------|------|
-          | Windows | x64 | `clipboard-bridge-windows-amd64.zip` |
-          | Linux | x64 | `clipboard-bridge-linux-amd64.tar.gz` |
-          | macOS | Apple Silicon | `clipboard-bridge-macos-arm64.tar.gz` |
-          
-          ### 📱 Mobile Versions
-          
-          | Platform | File | Note |
-          |----------|------|------|
-          | Android | `clipboard-bridge-android-*-debug.apk` | Ready to install |
-          | iOS | - | Use Shortcuts (see docs) |
-          
-          > **Note**: 
-          > - macOS Intel version requires local build
-          > - Android Release APK requires signing configuration
-          
-          ### 📥 Installation
-          
-          **🖥️ Desktop:**
-          
-          **Windows:**
-          1. Download `clipboard-bridge-windows-amd64.zip`
-          2. Extract and run `clipboard-bridge.exe`
-          3. Service starts automatically on port 5678
-          
-          **Linux / macOS:**
-          ```bash
-          tar -xzf clipboard-bridge-*.tar.gz
-          chmod +x clipboard-bridge
-          ./clipboard-bridge
-          ```
-          
-          **📱 Android:**
-          1. Download `clipboard-bridge-android-*-debug.apk`
-          2. Install on Android device (enable "Install from unknown sources")
-          3. Open app and configure server address
-          4. Start syncing!
-          
-          ### ⚙️ Configuration
-          
-          First run generates `config.json`:
-          - `port`: Service port (default 5678)
-          - `token`: API access token (optional)
-          - `auto_start`: Auto-start on boot (Windows auto-config)
-          - `log_level`: Log level (debug/info/error)
-          
-          ### 🌍 Multi-Language Support
-          
-          - Interface: English, 简体中文, 日本語
-          - Auto-detect system language
-          
-          ### 📋 What's Supported
-          
-          **✅ Supported:**
-          - Plain text, URLs, verification codes, messages, code snippets
-          
-          **❌ Not Supported:**
-          - Images, files, rich text, binary data
-          
-          ### 🔧 Platform Features
-          
-          - **Windows**: System-level clipboard monitoring, auto-start, firewall auto-config
-          - **Linux/macOS**: Polling-based monitoring, manual startup configuration
-          - **Android**: Auto-sync service, Quick Settings, Widgets, App Shortcuts
-          
-          ### 📚 Documentation
-          
-          - [Quick Start Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/quick-start.md)
-          - [Android Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/android-guide.md)
-          - [Architecture](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/architecture.md)
-          
-          ### 📝 Changelog
-          
-          See commit history for detailed changes.
-        draft: false
-        prerelease: false
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: "*"
+          merge-multiple: true
+
+      - name: Get version
+        id: version
+        run: |
+          echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: artifacts/*
+          body: |
+            ## 📦 Clipboard Bridge ${{ steps.version.outputs.VERSION }}
+
+            [中文说明](https://github.com/copypasteengine/clipboard-bridge/blob/main/README.zh-CN.md) | [Documentation](https://github.com/copypasteengine/clipboard-bridge#readme)
+
+            **Lightweight text clipboard sync** across devices. Desktop service + Native Android App.
+
+            > 📝 **Text Only**: This project syncs plain text. For images/files, use [LocalSend](https://localsend.org/).
+
+            ### 🖥️ Desktop Versions
+
+            | Platform | Architecture | File |
+            |----------|--------------|------|
+            | Windows | x64 | `clipboard-bridge-windows-amd64.zip` |
+            | Linux | x64 | `clipboard-bridge-linux-amd64.tar.gz` |
+            | Linux | ARM64 | `clipboard-bridge-linux-arm64.tar.gz` |
+            | macOS | Apple Silicon | `clipboard-bridge-macos-arm64.tar.gz` |
+
+            ### 📱 Mobile Versions
+
+            | Platform | File | Note |
+            |----------|------|------|
+            | Android | `clipboard-bridge-android-*-debug.apk` | Ready to install |
+            | iOS | - | Use Shortcuts (see docs) |
+
+            > **Note**: 
+            > - macOS Intel version requires local build
+            > - Android Release APK requires signing configuration
+
+            ### 📥 Installation
+
+            **🖥️ Desktop:**
+
+            **Windows:**
+            1. Download `clipboard-bridge-windows-amd64.zip`
+            2. Extract and run `clipboard-bridge.exe`
+            3. Service starts automatically on port 5678
+
+            **Linux / macOS:**
+            ```bash
+            tar -xzf clipboard-bridge-*.tar.gz
+            chmod +x clipboard-bridge
+            ./clipboard-bridge
+            ```
+
+            **📱 Android:**
+            1. Download `clipboard-bridge-android-*-debug.apk`
+            2. Install on Android device (enable "Install from unknown sources")
+            3. Open app and configure server address
+            4. Start syncing!
+
+            ### ⚙️ Configuration
+
+            First run generates `config.json`:
+            - `port`: Service port (default 5678)
+            - `token`: API access token (optional)
+            - `auto_start`: Auto-start on boot (Windows auto-config)
+            - `log_level`: Log level (debug/info/error)
+
+            ### 🌍 Multi-Language Support
+
+            - Interface: English, 简体中文, 日本語
+            - Auto-detect system language
+
+            ### 📋 What's Supported
+
+            **✅ Supported:**
+            - Plain text, URLs, verification codes, messages, code snippets
+
+            **❌ Not Supported:**
+            - Images, files, rich text, binary data
+
+            ### 🔧 Platform Features
+
+            - **Windows**: System-level clipboard monitoring, auto-start, firewall auto-config
+            - **Linux/macOS**: Polling-based monitoring, manual startup configuration
+            - **Android**: Auto-sync service, Quick Settings, Widgets, App Shortcuts
+
+            ### 📚 Documentation
+
+            - [Quick Start Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/quick-start.md)
+            - [Android Guide](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/android-guide.md)
+            - [Architecture](https://github.com/copypasteengine/clipboard-bridge/blob/main/docs/en/architecture.md)
+
+            ### 📝 Changelog
+
+            See commit history for detailed changes.
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
